@@ -115,7 +115,7 @@ def page1(cliente, projeto):
     marker(d, (110, 90), 34, CREAM)
     logo(d, (W - 110, 90), 34, CREAM, "r")
     # título grande com "seleção de texto" (referência 1)
-    d.text((W / 2, 400), "uma proposta para", font=inter("Light", 60), fill=CREAM, anchor="ms")
+    d.text((W / 2, 405), "uma proposta para", font=inter("Light", 48), fill=CREAM, anchor="ms")
     fs = serif_font(230)
     tw = d.textlength(cliente, font=fs)
     x0, x1 = W / 2 - tw / 2 - 30, W / 2 + tw / 2 + 30
@@ -126,7 +126,7 @@ def page1(cliente, projeto):
     d.ellipse((x0 - 16, y0 - 40, x0 + 16, y0 - 8), fill=(201, 214, 170, 255))
     d.ellipse((x1 - 16, y1 + 8, x1 + 16, y1 + 40), fill=(201, 214, 170, 255))
     d.text((W / 2, 600), cliente, font=fs, fill=CREAM, anchor="ms")
-    tracked_under(d, (W / 2, 735), projeto.upper(), inter("Medium", 28), CREAM, 6, "m")
+    caps_line(d, (W / 2, 730), [(projeto.upper(), "Bold")], 30, CREAM, track=6, underline=False)
     logo(d, (110, 960), 34, CREAM)
     marker(d, (W - 110, 960), 34, CREAM, "r")
     return grain(pg, 12)
