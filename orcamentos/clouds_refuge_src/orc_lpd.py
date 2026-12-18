@@ -200,7 +200,7 @@ def page3():
     logo(d, (W - 64, 52), 36, CREAM, "r")
     # bloco central reduzido 20% em torno do centro
     # bloco original ocupa x 300–1530, y 268–870; reduzido a 64% e centralizado
-    k, bx, by, tx, ty = 0.64, 915, 569, 960, 500
+    k, bx, by, tx, ty = 0.64, 915, 569, 960, 455
     S = lambda x, y: (tx + (x - bx) * k, ty + (y - by) * k)
     ft = inter("SemiBold", int(132 * k))
     d.text(S(300, 400), "Espaços", font=ft, fill=CREAM, anchor="ls")
@@ -211,7 +211,7 @@ def page3():
     rx = S(1530, 0)[0] - 70
     d.text((rx, S(0, 790)[1]), "A gente registra o que", font=fl, fill=CREAM, anchor="rs")
     d.text((rx, S(0, 852)[1]), "se vive lá dentro.", font=fl, fill=CREAM, anchor="rs")
-    caps_line(d, (W / 2, 760), [("REGISTROS SINCEROS E SENSORIAIS DE ", "Regular"), ("ESPAÇOS E EXPERIÊNCIAS", "Bold")], 30, CREAM)
+    caps_line(d, (W / 2, 760), [("REGISTROS SINCEROS E SENSORIAIS DE ", "Regular"), ("ESPAÇOS E EXPERIÊNCIAS", "Bold")], 30, CREAM, underline=False)
     caps_line(d, (W / 2, 814), [("LUZ, TEXTURA, SOM E SILÊNCIO", "Bold"), (" COMO ELES SÃO", "Regular")], 30, CREAM, underline=False)
     logo(d, (64, H - 52 - 36), 36, CREAM)
     d.text((W - 64, H - 52 - 36), "@LUGAR.PRA.DOIS", font=inter("Bold", 32), fill=CREAM, anchor="ra")
