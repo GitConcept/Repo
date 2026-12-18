@@ -189,24 +189,31 @@ def page3():
     ph = motion_blur(ph, 61).filter(ImageFilter.GaussianBlur(2)).resize((W, H), Image.BICUBIC)
     pg = ImageEnhance.Brightness(ph).enhance(0.78)
     pg = ImageEnhance.Color(pg).enhance(0.95)
+    # escurece topo e base para legibilidade
+    veil = Image.new("RGB", (W, H), (12, 14, 10))
+    m = np.zeros((H, W), np.float32)
+    yy = np.arange(H)[:, None]
+    m += np.clip((220 - yy) / 220, 0, 1) * 150 + np.clip((yy - 760) / 320, 0, 1) * 185 + 40
+    pg = Image.composite(veil, pg, Image.fromarray(np.clip(m, 0, 255).astype(np.uint8)))
     d = ImageDraw.Draw(pg)
-    marker(d, (190, 110), 32, CREAM)
-    logo(d, (W - 190, 110), 32, CREAM, "r")
-    # título (bold) + moldura fina deslocada, como na referência
-    ft = inter("SemiBold", 132)
-    d.text((300, 400), "Espaços", font=ft, fill=CREAM, anchor="ls")
-    d.text((300, 545), "se sentem.", font=ft, fill=CREAM, anchor="ls")
-    d.line((1000, 345, 1530, 345), fill=CREAM, width=2)
-    d.line((1530, 345, 1530, 760), fill=CREAM, width=2)
-    d.line((320, 600, 320, 870), fill=CREAM, width=2)
-    d.line((320, 870, 1000, 870), fill=CREAM, width=2)
-    fl = inter("Light", 52)
-    d.text((1560, 790), "A gente registra o que", font=fl, fill=CREAM, anchor="rs")
-    d.text((1560, 852), "se vive lá dentro.", font=fl, fill=CREAM, anchor="rs")
-    caps_line(d, (W / 2, 915), [("REGISTROS SINCEROS E SENSORIAIS DE ", "Light"), ("ESPAÇOS E EXPERIÊNCIAS", "SemiBold")], 24, CREAM)
-    caps_line(d, (W / 2, 960), [("LUZ, TEXTURA, SOM E SILÊNCIO", "SemiBold"), (" COMO ELES SÃO", "Light")], 24, CREAM)
-    logo(d, (190, 1010), 32, CREAM)
-    d.text((W - 190, 1010), "@LUGAR.PRA.DOIS", font=inter("SemiBold", 28), fill=CREAM, anchor="ra")
+    marker(d, (150, 100), 38, CREAM)
+    logo(d, (W - 150, 100), 38, CREAM, "r")
+    # bloco central reduzido 20% em torno do centro
+    k, cx, cy = 0.8, 960, 600
+    S = lambda x, y: (cx + (x - cx) * k, cy + (y - cy) * k)
+    ft = inter("SemiBold", int(132 * k))
+    d.text(S(300, 400), "Espaços", font=ft, fill=CREAM, anchor="ls")
+    d.text(S(300, 545), "se sentem.", font=ft, fill=CREAM, anchor="ls")
+    for a, b in [((1000, 345), (1530, 345)), ((1530, 345), (1530, 760)), ((320, 600), (320, 870)), ((320, 870), (1000, 870))]:
+        d.line((*S(*a), *S(*b)), fill=CREAM, width=2)
+    fl = inter("Light", int(52 * k))
+    rx = S(1530, 0)[0] - 70
+    d.text((rx, S(0, 790)[1]), "A gente registra o que", font=fl, fill=CREAM, anchor="rs")
+    d.text((rx, S(0, 852)[1]), "se vive lá dentro.", font=fl, fill=CREAM, anchor="rs")
+    caps_line(d, (W / 2, 868), [("REGISTROS SINCEROS E SENSORIAIS DE ", "Regular"), ("ESPAÇOS E EXPERIÊNCIAS", "Bold")], 30, CREAM)
+    caps_line(d, (W / 2, 922), [("LUZ, TEXTURA, SOM E SILÊNCIO", "Bold"), (" COMO ELES SÃO", "Regular")], 30, CREAM)
+    logo(d, (150, 1010), 38, CREAM)
+    d.text((W - 150, 1010), "@LUGAR.PRA.DOIS", font=inter("Bold", 34), fill=CREAM, anchor="ra")
     return grain(pg, 10)
 
 def gerar(cliente, projeto, sub, itens, valor, saida):
