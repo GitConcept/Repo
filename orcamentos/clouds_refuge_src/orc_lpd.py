@@ -7,7 +7,7 @@ FOTO_JANELA = f"{TR}/mcp-Google_Drive-blob-1797596231000-q59r1d.jpg"
 FOTO_VINHO = f"{TR}/mcp-Google_Drive-blob-1797596237868-g9ry3l.jpg"
 FOTO_CAPA = f"{D}/fotos_previa/p021_c.jpg"  # trocar pelo original: CHALÉ FLOREST 094 @LUGAR.PRA.DOIS.jpg
 FOTO_P2 = f"{D}/fotos_previa/lu14_c.jpg"  # trocar pelo original: LUA CRESCENTE @LUGAR.PRA.DOIS077.jpg (Luar do Vale)
-FOTO_P3 = f"{D}/fotos_previa/ca7_c.jpg"  # frame do vídeo LUGAR PRA DOIS - CAMERA @CARAÍVA 87.mp4
+FOTO_P3 = f"{D}/fotos_previa/ca3_c.jpg"  # frame do vídeo LUGAR PRA DOIS - CAMERA @CARAÍVA 91.mp4
 
 W, H = 1920, 1080
 DARK = (20, 21, 18)
@@ -160,25 +160,54 @@ def page2(cliente, sub, itens, valor):
     d.text((104, 985), valor, font=inter("Bold", 130), fill=INK, anchor="ls")
     return grain(pg, 7)
 
+def motion_blur(img, k):
+    a = np.asarray(img).astype(np.float32)
+    ker = np.ones(k, np.float32) / k
+    out = np.empty_like(a)
+    for c in range(3):
+        out[..., c] = np.apply_along_axis(lambda r: np.convolve(np.pad(r, k, mode="edge"), ker, "same")[k:-k], 1, a[..., c])
+    return Image.fromarray(np.clip(out, 0, 255).astype(np.uint8))
+
+def caps_line(d, xy, parts, size, fill, track=4, anchor="m"):
+    """linha de caixa-alta espaçada e sublinhada, com trechos em peso diferente"""
+    fonts = {w: inter(w, size) for _, w in parts}
+    chars = [(c, fonts[w]) for t, w in parts for c in t]
+    ws = [d.textlength(c, font=f) for c, f in chars]
+    tot = sum(ws) + track * (len(chars) - 1)
+    x, y = xy
+    if anchor == "m": x -= tot / 2
+    x0 = x
+    for (c, f), w in zip(chars, ws):
+        d.text((x, y), c, font=f, fill=fill); x += w + track
+    d.line((x0, y + size + 9, x0 + tot, y + size + 9), fill=fill, width=2)
+
 def page3():
-    GREEN = (34, 41, 33)
-    pg = Image.new("RGB", (W, H), GREEN); d = ImageDraw.Draw(pg)
-    # foto vertical à esquerda, com linhas finas cruzando (espelho da pág. 2)
-    fx0, fy0, fx1, fy1 = 90, 90, 790, 990
-    ph = cover(ImageEnhance.Color(Image.open(FOTO_P3).convert("RGB")).enhance(0.9), fx1 - fx0, fy1 - fy0, 0.55)
-    d.line((790, 250, 940, 250), fill=CREAM, width=2)
-    pg.paste(ph, (fx0, fy0))
-    d.line((860, 250, 860, 1040), fill=CREAM, width=2); d.line((140, 1040, 860, 1040), fill=CREAM, width=2)
-    # topo
-    marker(d, (980, 90), 28, CREAM)
-    logo(d, (W - 110, 90), 28, CREAM, "r")
-    # título
-    mixed(d, (974, 420), [("vamos", "Light"), ("juntos?", "Serif")], 128, CREAM)
-    d.text((980, 470), "Obrigado pela confiança.", font=inter("Regular", 30), fill=(190, 186, 172))
-    f = inter("Medium", 30)
-    block(d, 980, 600, ["FOTOGRAFIA", "AUDIOVISUAL", "CATÁLOGO DE ESPAÇOS", "VÍDEOS DE ESTRUTURA"], f, CREAM, 42)
-    tracked_under(d, (980, 870), "@LUGAR.PRA.DOIS", inter("Medium", 26), CREAM, 6)
-    return grain(pg, 9)
+    from PIL import ImageFilter
+    ph = Image.open(FOTO_P3).convert("RGB")
+    h = int(ph.width * 9 / 16); y = int(ph.height * 0.30)
+    ph = ph.crop((0, y, ph.width, y + h)).resize((W // 2, H // 2), Image.LANCZOS)
+    ph = motion_blur(ph, 61).filter(ImageFilter.GaussianBlur(2)).resize((W, H), Image.BICUBIC)
+    pg = ImageEnhance.Brightness(ph).enhance(0.78)
+    pg = ImageEnhance.Color(pg).enhance(0.95)
+    d = ImageDraw.Draw(pg)
+    marker(d, (190, 110), 32, CREAM)
+    logo(d, (W - 190, 110), 32, CREAM, "r")
+    # título (bold) + moldura fina deslocada, como na referência
+    ft = inter("SemiBold", 132)
+    d.text((300, 400), "Espaços", font=ft, fill=CREAM, anchor="ls")
+    d.text((300, 545), "se sentem.", font=ft, fill=CREAM, anchor="ls")
+    d.line((1000, 345, 1530, 345), fill=CREAM, width=2)
+    d.line((1530, 345, 1530, 760), fill=CREAM, width=2)
+    d.line((320, 600, 320, 870), fill=CREAM, width=2)
+    d.line((320, 870, 1000, 870), fill=CREAM, width=2)
+    fl = inter("Light", 52)
+    d.text((1560, 790), "A gente registra o que", font=fl, fill=CREAM, anchor="rs")
+    d.text((1560, 852), "se vive lá dentro.", font=fl, fill=CREAM, anchor="rs")
+    caps_line(d, (W / 2, 915), [("REGISTROS SINCEROS E SENSORIAIS DE ", "Light"), ("ESPAÇOS E EXPERIÊNCIAS", "SemiBold")], 24, CREAM)
+    caps_line(d, (W / 2, 960), [("LUZ, TEXTURA, SOM E SILÊNCIO", "SemiBold"), (" COMO ELES SÃO", "Light")], 24, CREAM)
+    logo(d, (190, 1010), 32, CREAM)
+    d.text((W - 190, 1010), "@LUGAR.PRA.DOIS", font=inter("SemiBold", 28), fill=CREAM, anchor="ra")
+    return grain(pg, 10)
 
 def gerar(cliente, projeto, sub, itens, valor, saida):
     tmp = os.path.join(D, "out"); os.makedirs(tmp, exist_ok=True)
