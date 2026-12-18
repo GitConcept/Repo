@@ -168,7 +168,7 @@ def motion_blur(img, k):
         out[..., c] = np.apply_along_axis(lambda r: np.convolve(np.pad(r, k, mode="edge"), ker, "same")[k:-k], 1, a[..., c])
     return Image.fromarray(np.clip(out, 0, 255).astype(np.uint8))
 
-def caps_line(d, xy, parts, size, fill, track=4, anchor="m"):
+def caps_line(d, xy, parts, size, fill, track=4, anchor="m", underline=True):
     """linha de caixa-alta espaçada e sublinhada, com trechos em peso diferente"""
     fonts = {w: inter(w, size) for _, w in parts}
     chars = [(c, fonts[w]) for t, w in parts for c in t]
@@ -179,7 +179,7 @@ def caps_line(d, xy, parts, size, fill, track=4, anchor="m"):
     x0 = x
     for (c, f), w in zip(chars, ws):
         d.text((x, y), c, font=f, fill=fill); x += w + track
-    d.line((x0, y + size + 9, x0 + tot, y + size + 9), fill=fill, width=2)
+    if underline: d.line((x0, y + size + 9, x0 + tot, y + size + 9), fill=fill, width=2)
 
 def page3():
     from PIL import ImageFilter
@@ -196,11 +196,12 @@ def page3():
     m += np.clip((220 - yy) / 220, 0, 1) * 150 + np.clip((yy - 760) / 320, 0, 1) * 185 + 40
     pg = Image.composite(veil, pg, Image.fromarray(np.clip(m, 0, 255).astype(np.uint8)))
     d = ImageDraw.Draw(pg)
-    marker(d, (150, 100), 38, CREAM)
-    logo(d, (W - 150, 100), 38, CREAM, "r")
+    marker(d, (64, 52), 36, CREAM)
+    logo(d, (W - 64, 52), 36, CREAM, "r")
     # bloco central reduzido 20% em torno do centro
-    k, cx, cy = 0.8, 960, 600
-    S = lambda x, y: (cx + (x - cx) * k, cy + (y - cy) * k)
+    # bloco original ocupa x 300–1530, y 268–870; reduzido a 64% e centralizado
+    k, bx, by, tx, ty = 0.64, 915, 569, 960, 500
+    S = lambda x, y: (tx + (x - bx) * k, ty + (y - by) * k)
     ft = inter("SemiBold", int(132 * k))
     d.text(S(300, 400), "Espaços", font=ft, fill=CREAM, anchor="ls")
     d.text(S(300, 545), "se sentem.", font=ft, fill=CREAM, anchor="ls")
@@ -210,10 +211,10 @@ def page3():
     rx = S(1530, 0)[0] - 70
     d.text((rx, S(0, 790)[1]), "A gente registra o que", font=fl, fill=CREAM, anchor="rs")
     d.text((rx, S(0, 852)[1]), "se vive lá dentro.", font=fl, fill=CREAM, anchor="rs")
-    caps_line(d, (W / 2, 868), [("REGISTROS SINCEROS E SENSORIAIS DE ", "Regular"), ("ESPAÇOS E EXPERIÊNCIAS", "Bold")], 30, CREAM)
-    caps_line(d, (W / 2, 922), [("LUZ, TEXTURA, SOM E SILÊNCIO", "Bold"), (" COMO ELES SÃO", "Regular")], 30, CREAM)
-    logo(d, (150, 1010), 38, CREAM)
-    d.text((W - 150, 1010), "@LUGAR.PRA.DOIS", font=inter("Bold", 34), fill=CREAM, anchor="ra")
+    caps_line(d, (W / 2, 760), [("REGISTROS SINCEROS E SENSORIAIS DE ", "Regular"), ("ESPAÇOS E EXPERIÊNCIAS", "Bold")], 30, CREAM)
+    caps_line(d, (W / 2, 814), [("LUZ, TEXTURA, SOM E SILÊNCIO", "Bold"), (" COMO ELES SÃO", "Regular")], 30, CREAM, underline=False)
+    logo(d, (64, H - 52 - 36), 36, CREAM)
+    d.text((W - 64, H - 52 - 36), "@LUGAR.PRA.DOIS", font=inter("Bold", 32), fill=CREAM, anchor="ra")
     return grain(pg, 10)
 
 def gerar(cliente, projeto, sub, itens, valor, saida):
